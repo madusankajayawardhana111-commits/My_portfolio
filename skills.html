@@ -1,0 +1,258 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Skills | Rasintha</title>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <header class="navbar">
+    <div class="container nav-content">
+      <a href="index.html" class="logo">Rasintha<span>.</span></a>
+      <nav class="nav-links" id="navLinks">
+        <a href="index.html">Home</a>
+        <a href="about.html">About</a>
+        <a href="skills.html" class="active">Skills</a>
+        <a href="projects.html">Projects</a>
+        <a href="contact.html">Contact Me</a>
+      </nav>
+      <button class="menu-btn" id="menuBtn" aria-label="Toggle Menu">☰</button>
+    </div>
+  </header>
+
+  <main>
+    <div class="page-header">
+      <div class="container">
+        <h1>My <span>Skills</span></h1>
+        <p>Tools, languages, and workflows I use across coursework and builds.</p>
+        <div class="header-action">
+          <button type="button" id="toggleSkillFormBtn" class="btn btn-primary">+ Add Skill Category</button>
+        </div>
+      </div>
+    </div>
+
+    <section class="container form-section" id="addSkillSection" style="display: none;">
+      <div class="card upload-box">
+        <div class="upload-header">
+          <div>
+            <h3>Add a Skill Category</h3>
+            <p class="upload-sub">Add a new skill group and list your tools or technologies below.</p>
+          </div>
+          <button type="button" class="close-panel-btn" id="closeSkillTopBtn" aria-label="Close Form">✕</button>
+        </div>
+
+        <form id="skillForm" class="project-form">
+          <div class="form-row">
+            <div class="form-group">
+              <label for="sCategory">Category Title *</label>
+              <input type="text" id="sCategory" placeholder="Category name" required />
+            </div>
+            <div class="form-group">
+              <label for="sTags">Skills / Tools *</label>
+              <input type="text" id="sTags" placeholder="Separate skills with commas" required />
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label for="sDesc">Short Description *</label>
+            <textarea id="sDesc" rows="2" placeholder="Briefly describe how you use these skills..." required></textarea>
+          </div>
+
+          <div class="form-actions">
+            <button type="submit" class="btn btn-primary">Save Skill Card</button>
+            <button type="button" id="cancelSkillFormBtn" class="btn btn-outline">Cancel</button>
+          </div>
+        </form>
+      </div>
+    </section>
+
+    <section class="section">
+      <div class="container">
+        <div class="skills-grid" id="skillsContainer"></div>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <p>© <span id="year"></span> Rasintha. All rights reserved.</p>
+  </footer>
+
+  <script src="script.js"></script>
+  <script>
+    (function () {
+      const STORAGE_KEY = 'rasintha_skills_v2';
+
+      const defaultSkills = [
+        {
+          id: 'skill-1',
+          category: 'UI/UX & Design',
+          desc: 'Interface layout, wireframing, user flows, and interactive prototyping.',
+          tags: ['Figma', 'UI/UX', 'Wireframing', 'Prototyping', 'AutoCAD']
+        },
+        {
+          id: 'skill-2',
+          category: 'Programming & Web',
+          desc: 'Core programming languages and front-end web foundations.',
+          tags: ['HTML5', 'CSS3', 'JavaScript', 'Java', 'C#']
+        },
+        {
+          id: 'skill-3',
+          category: 'Tools & Hardware',
+          desc: 'Development environments, version control, and microcontroller prototyping.',
+          tags: ['VS Code', 'Git & GitHub', 'Arduino', 'Proteus']
+        }
+      ];
+
+      const skillsContainer = document.getElementById('skillsContainer');
+      const toggleSkillFormBtn = document.getElementById('toggleSkillFormBtn');
+      const cancelSkillFormBtn = document.getElementById('cancelSkillFormBtn');
+      const closeSkillTopBtn = document.getElementById('closeSkillTopBtn');
+      const addSkillSection = document.getElementById('addSkillSection');
+      const skillForm = document.getElementById('skillForm');
+
+      function openSkillForm() {
+        addSkillSection.style.display = 'block';
+        addSkillSection.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+      }
+
+      function closeSkillForm() {
+        addSkillSection.style.display = 'none';
+        skillForm.reset();
+      }
+
+      toggleSkillFormBtn.addEventListener('click', function () {
+        const isOpen = addSkillSection.style.display !== 'none';
+        if (isOpen) {
+          closeSkillForm();
+        } else {
+          openSkillForm();
+        }
+      });
+
+      cancelSkillFormBtn.addEventListener('click', closeSkillForm);
+      closeSkillTopBtn.addEventListener('click', closeSkillForm);
+
+      function getSavedSkills() {
+        try {
+          const raw = localStorage.getItem(STORAGE_KEY);
+          if (!raw) return defaultSkills.slice();
+          const parsed = JSON.parse(raw);
+          return Array.isArray(parsed) ? parsed : defaultSkills.slice();
+        } catch (err) {
+          return defaultSkills.slice();
+        }
+      }
+
+      function saveSkills(list) {
+        try {
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(list));
+        } catch (err) {
+          // Ignore storage quota errors
+        }
+      }
+
+      function renderSkills() {
+        const skills = getSavedSkills();
+        skillsContainer.innerHTML = '';
+
+        skills.forEach(function (item, catIndex) {
+          const safeTags = Array.isArray(item.tags) ? item.tags : [];
+          const tagsHtml = safeTags
+            .map(function (tag, tagIndex) {
+              const cleanTag = String(tag).trim();
+              return (
+                '<span class="skill-tag-item">' +
+                  cleanTag +
+                  '<button type="button" class="tag-remove-btn" data-cat="' + catIndex + '" data-tag="' + tagIndex + '" title="Remove skill">×</button>' +
+                '</span>'
+              );
+            })
+            .join('');
+
+          const card = document.createElement('div');
+          card.className = 'card skill-card';
+          card.innerHTML =
+            '<div>' +
+              '<div class="skill-card-top">' +
+                '<h3>' + String(item.category || '') + '</h3>' +
+                '<button type="button" class="delete-btn" data-delete-cat="' + catIndex + '" title="Remove Category">✕</button>' +
+              '</div>' +
+              '<p>' + String(item.desc || '') + '</p>' +
+              '<div class="tags">' + tagsHtml + '</div>' +
+            '</div>' +
+            '<div class="quick-tag-row">' +
+              '<input type="text" id="quickTagInput-' + catIndex + '" placeholder="Add a skill..." class="quick-tag-input" />' +
+              '<button type="button" class="quick-tag-btn" data-add-tag="' + catIndex + '">+ Add</button>' +
+            '</div>';
+
+          skillsContainer.appendChild(card);
+        });
+      }
+
+      skillsContainer.addEventListener('click', function (e) {
+        const target = e.target;
+
+        if (target.matches('[data-add-tag]')) {
+          const catIndex = Number(target.getAttribute('data-add-tag'));
+          const input = document.getElementById('quickTagInput-' + catIndex);
+          if (!input) return;
+          const val = input.value.trim();
+          if (!val) return;
+          const skills = getSavedSkills();
+          skills[catIndex].tags.push(val);
+          saveSkills(skills);
+          renderSkills();
+          return;
+        }
+
+        if (target.matches('[data-tag]')) {
+          const catIndex = Number(target.getAttribute('data-cat'));
+          const tagIndex = Number(target.getAttribute('data-tag'));
+          const skills = getSavedSkills();
+          skills[catIndex].tags.splice(tagIndex, 1);
+          saveSkills(skills);
+          renderSkills();
+          return;
+        }
+
+        if (target.matches('[data-delete-cat]')) {
+          const catIndex = Number(target.getAttribute('data-delete-cat'));
+          if (confirm('Remove this entire skill category?')) {
+            const skills = getSavedSkills();
+            skills.splice(catIndex, 1);
+            saveSkills(skills);
+            renderSkills();
+          }
+        }
+      });
+
+      skillForm.addEventListener('submit', function (e) {
+        e.preventDefault();
+        const category = document.getElementById('sCategory').value.trim();
+        const desc = document.getElementById('sDesc').value.trim();
+        const tagsRaw = document.getElementById('sTags').value.trim();
+        const tags = tagsRaw
+          ? tagsRaw.split(',').map(function (t) { return t.trim(); }).filter(Boolean)
+          : [];
+
+        if (!category || !desc) return;
+
+        const skills = getSavedSkills();
+        skills.push({
+          id: 'skill-' + Date.now(),
+          category: category,
+          desc: desc,
+          tags: tags
+        });
+        saveSkills(skills);
+        renderSkills();
+        closeSkillForm();
+      });
+
+      renderSkills();
+    })();
+  </script>
+</body>
+</html>

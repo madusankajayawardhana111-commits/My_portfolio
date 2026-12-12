@@ -1,0 +1,246 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Projects | Rasintha</title>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <header class="navbar">
+    <div class="container nav-content">
+      <a href="index.html" class="logo">Rasintha<span>.</span></a>
+      <nav class="nav-links" id="navLinks">
+        <a href="index.html">Home</a>
+        <a href="about.html">About</a>
+        <a href="skills.html">Skills</a>
+        <a href="projects.html" class="active">Projects</a>
+        <a href="contact.html">Contact Me</a>
+      </nav>
+      <button class="menu-btn" id="menuBtn" aria-label="Toggle Menu">☰</button>
+    </div>
+  </header>
+
+  <main>
+    <div class="page-header">
+      <div class="container">
+        <h1>My <span>Projects</span></h1>
+        <p>Selected assignments, UI/UX designs, and technical builds.</p>
+        <div class="header-action">
+          <button id="toggleFormBtn" class="btn btn-primary">+ Add New Project</button>
+        </div>
+      </div>
+    </div>
+
+    <section class="container form-section" id="addProjectSection" style="display: none;">
+      <div class="card upload-box">
+        <div class="upload-header">
+          <div>
+            <h3>Add a New Project</h3>
+            <p class="upload-sub">Fill in your project details, media, and links below.</p>
+          </div>
+          <button type="button" class="close-panel-btn" id="closeTopBtn" aria-label="Close Form">✕</button>
+        </div>
+
+        <form id="projectForm" class="project-form">
+          <div class="form-row">
+            <div class="form-group">
+              <label for="pTitle">Project Title *</label>
+              <input type="text" id="pTitle" placeholder="Project title" required />
+            </div>
+            <div class="form-group">
+              <label for="pCategory">Category / Type *</label>
+              <input type="text" id="pCategory" placeholder="Individual or Group / Field" required />
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label for="pDesc">Description *</label>
+            <textarea id="pDesc" rows="3" placeholder="Write project overview, tools, and your role..." required></textarea>
+          </div>
+
+          <div class="form-row">
+            <div class="form-group">
+              <label for="pImageFile">Preview Image (JPG / PNG)</label>
+              <label for="pImageFile" class="file-drop-btn">
+                <span>Choose Image File</span>
+                <span class="file-name-text" id="fileNameLabel">No file selected</span>
+              </label>
+              <input type="file" id="pImageFile" accept="image/*" class="hidden-file-input" />
+            </div>
+            <div class="form-group">
+              <label for="pTags">Tags</label>
+              <input type="text" id="pTags" placeholder="Separate tags with commas" />
+            </div>
+          </div>
+
+          <div class="form-row">
+            <div class="form-group">
+              <label for="pLiveLink">Figma / Live Link</label>
+              <input type="url" id="pLiveLink" placeholder="Paste link here" />
+            </div>
+            <div class="form-group">
+              <label for="pVideoLink">Video Link</label>
+              <input type="url" id="pVideoLink" placeholder="Paste video link here" />
+            </div>
+          </div>
+
+          <div class="form-actions">
+            <button type="submit" class="btn btn-primary">Save Project</button>
+            <button type="button" id="cancelFormBtn" class="btn btn-outline">Cancel</button>
+          </div>
+        </form>
+      </div>
+    </section>
+
+    <section class="section">
+      <div class="container">
+        <div class="projects-grid" id="projectsContainer"></div>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <p>© <span id="year"></span> Rasintha. All rights reserved.</p>
+  </footer>
+
+  <script src="script.js"></script>
+  <script>
+    const defaultProjects = [
+      {
+        id: 'default-1',
+        title: 'UI/UX Design Assignment',
+        category: 'UI/UX Design • Individual',
+        desc: 'Designed a clean, user-friendly interface in Figma focusing on visual hierarchy, accessibility, and interactive user flows.',
+        image: '',
+        tags: ['Figma', 'UI/UX', 'Prototyping'],
+        liveLink: '#',
+        videoLink: ''
+      }
+    ];
+
+    const projectsContainer = document.getElementById('projectsContainer');
+    const toggleFormBtn = document.getElementById('toggleFormBtn');
+    const cancelFormBtn = document.getElementById('cancelFormBtn');
+    const closeTopBtn = document.getElementById('closeTopBtn');
+    const addProjectSection = document.getElementById('addProjectSection');
+    const projectForm = document.getElementById('projectForm');
+    const fileInput = document.getElementById('pImageFile');
+    const fileNameLabel = document.getElementById('fileNameLabel');
+
+    function closeForm() {
+      addProjectSection.style.display = 'none';
+      projectForm.reset();
+      fileNameLabel.textContent = 'No file selected';
+    }
+
+    toggleFormBtn.addEventListener('click', () => {
+      const isHidden = addProjectSection.style.display === 'none';
+      addProjectSection.style.display = isHidden ? 'block' : 'none';
+    });
+
+    cancelFormBtn.addEventListener('click', closeForm);
+    closeTopBtn.addEventListener('click', closeForm);
+
+    fileInput.addEventListener('change', () => {
+      fileNameLabel.textContent = fileInput.files[0] ? fileInput.files[0].name : 'No file selected';
+    });
+
+    function getSavedProjects() {
+      const saved = localStorage.getItem('rasintha_projects');
+      return saved ? JSON.parse(saved) : defaultProjects;
+    }
+
+    function saveProjects(list) {
+      localStorage.setItem('rasintha_projects', JSON.stringify(list));
+    }
+
+    function renderProjects() {
+      const projects = getSavedProjects();
+      projectsContainer.innerHTML = '';
+
+      projects.forEach((proj, index) => {
+        const tagsHtml = (proj.tags || []).map(tag => `<span>${tag.trim()}</span>`).join('');
+        const imgHtml = proj.image
+          ? `<img src="${proj.image}" alt="${proj.title}" class="project-img" />`
+          : `<div class="project-preview">Preview Image</div>`;
+
+        const liveBtn = proj.liveLink ? `<a href="${proj.liveLink}" target="_blank">View Link →</a>` : '';
+        const videoBtn = proj.videoLink ? `<a href="${proj.videoLink}" target="_blank">Watch Video ▶</a>` : '';
+
+        const card = document.createElement('div');
+        card.className = 'card project-card';
+        card.innerHTML = `
+          <div>
+            ${imgHtml}
+            <span class="project-type">${proj.category}</span>
+            <h3>${proj.title}</h3>
+            <p>${proj.desc}</p>
+            <div class="tags">${tagsHtml}</div>
+          </div>
+          <div class="project-footer-row">
+            <div class="project-links">
+              ${liveBtn}
+              ${videoBtn}
+            </div>
+            <button class="delete-btn" onclick="deleteProject(${index})" title="Remove Project">✕</button>
+          </div>
+        `;
+        projectsContainer.appendChild(card);
+      });
+    }
+
+    window.deleteProject = function(index) {
+      if (confirm('Remove this project card?')) {
+        const projects = getSavedProjects();
+        projects.splice(index, 1);
+        saveProjects(projects);
+        renderProjects();
+      }
+    };
+
+    projectForm.addEventListener('submit', function(e) {
+      e.preventDefault();
+
+      const title = document.getElementById('pTitle').value.trim();
+      const category = document.getElementById('pCategory').value.trim();
+      const desc = document.getElementById('pDesc').value.trim();
+      const tagsRaw = document.getElementById('pTags').value.trim();
+      const liveLink = document.getElementById('pLiveLink').value.trim();
+      const videoLink = document.getElementById('pVideoLink').value.trim();
+
+      const tags = tagsRaw ? tagsRaw.split(',').map(t => t.trim()).filter(Boolean) : [];
+
+      const finalizeAdd = (imageDataUrl) => {
+        const projects = getSavedProjects();
+        projects.unshift({
+          id: Date.now(),
+          title,
+          category,
+          desc,
+          image: imageDataUrl,
+          tags,
+          liveLink,
+          videoLink
+        });
+        saveProjects(projects);
+        renderProjects();
+        closeForm();
+      };
+
+      if (fileInput.files && fileInput.files[0]) {
+        const reader = new FileReader();
+        reader.onload = function(event) {
+          finalizeAdd(event.target.result);
+        };
+        reader.readAsDataURL(fileInput.files[0]);
+      } else {
+        finalizeAdd('');
+      }
+    });
+
+    renderProjects();
+  </script>
+</body>
+</html>
