@@ -82,26 +82,36 @@
   <script src="script.js"></script>
   <script>
     (function () {
-      const STORAGE_KEY = 'rasintha_skills_v2';
+      // Bump version (v3, v4...) whenever you update defaultSkills in GitHub
+      const STORAGE_KEY = 'rasintha_skills_v3';
 
+      // ============================================================
+      // PERMANENT SKILLS LIST (Shown on ALL devices: Laptop & Phone)
+      // ============================================================
       const defaultSkills = [
         {
-          id: 'skill-1',
-          category: 'UI/UX & Design',
-          desc: 'Interface layout, wireframing, user flows, and interactive prototyping.',
-          tags: ['Figma', 'UI/UX', 'Wireframing', 'Prototyping', 'AutoCAD']
+          id: 'skill-web-dev',
+          category: 'Web Development',
+          desc: 'Building responsive, modern web interfaces and interactive front-end experiences using clean semantic HTML5, CSS3.',
+          tags: ['HTML5', 'CSS3']
         },
         {
-          id: 'skill-2',
-          category: 'Programming & Web',
-          desc: 'Core programming languages and front-end web foundations.',
-          tags: ['HTML5', 'CSS3', 'JavaScript', 'Java', 'C#']
+          id: 'skill-programming',
+          category: 'Programming',
+          desc: 'Developing structured software solutions, algorithms, and object-oriented applications across multiple programming languages for academic and practical projects.',
+          tags: ['C', 'C++', 'Java']
         },
         {
-          id: 'skill-3',
-          category: 'Tools & Hardware',
-          desc: 'Development environments, version control, and microcontroller prototyping.',
-          tags: ['VS Code', 'Git & GitHub', 'Arduino', 'Proteus']
+          id: 'skill-uiux',
+          category: 'UI/UX Design',
+          desc: 'Designing user-centered interfaces, wireframes, and interactive prototypes in Figma with a focus on usability, clean layouts, and modern aesthetics.',
+          tags: ['Figma']
+        },
+        {
+          id: 'skill-design-office',
+          category: 'Design & Office Tools',
+          desc: 'Creating accurate 2D/isometric technical drawings in AutoCAD alongside structured documentation, data organization, and reports using MS Word and Excel.',
+          tags: ['AutoCAD', 'MS Word', 'MS Excel']
         }
       ];
 
