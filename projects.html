@@ -6,6 +6,44 @@
   <title>Projects | Rasintha</title>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="style.css" />
+  <style>
+    .footer-admin-link {
+      background: none;
+      border: none;
+      color: inherit;
+      opacity: 0.45;
+      font-size: 0.75rem;
+      font-family: inherit;
+      cursor: pointer;
+      padding: 2px 6px;
+      text-decoration: none;
+      transition: opacity 0.2s ease;
+    }
+    .footer-admin-link:hover {
+      opacity: 0.9;
+      text-decoration: underline;
+    }
+    .glass-login-card {
+      background: rgba(255, 255, 255, 0.22) !important;
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
+      border: 1px solid rgba(255, 255, 255, 0.5) !important;
+      border-radius: 18px;
+      box-shadow: 0 12px 32px rgba(15, 23, 42, 0.12);
+    }
+    .glass-login-card input {
+      background: rgba(255, 255, 255, 0.55);
+      backdrop-filter: blur(8px);
+      -webkit-backdrop-filter: blur(8px);
+      border: 1px solid rgba(255, 255, 255, 0.65);
+      border-radius: 10px;
+    }
+    .glass-login-card input:focus {
+      outline: none;
+      background: rgba(255, 255, 255, 0.85);
+      border-color: rgba(15, 23, 42, 0.35);
+    }
+  </style>
 </head>
 <body>
   <header class="navbar">
@@ -33,9 +71,9 @@
       </div>
     </div>
 
-    <!-- Admin Login Panel -->
+    <!-- Admin Login Panel (Glassmorphism) -->
     <section class="container form-section" id="loginSection" style="display: none;">
-      <div class="card upload-box" style="max-width: 440px;">
+      <div class="card upload-box glass-login-card" style="max-width: 440px;">
         <div class="upload-header">
           <div>
             <h3>Admin Login</h3>
@@ -133,9 +171,9 @@
 
   <footer>
     <p>© <span id="year"></span> Rasintha. All rights reserved.</p>
-    <div style="margin-top: 8px;">
-      <button type="button" id="openLoginBtn" class="btn btn-outline" style="padding: 5px 12px; font-size: 0.78rem;">Admin Login</button>
-      <button type="button" id="logoutBtn" class="btn btn-outline" style="padding: 5px 12px; font-size: 0.78rem; display: none;">Logout</button>
+    <div style="margin-top: 4px;">
+      <button type="button" id="openLoginBtn" class="footer-admin-link">Admin</button>
+      <button type="button" id="logoutBtn" class="footer-admin-link" style="display: none;">Logout</button>
     </div>
   </footer>
 
@@ -242,8 +280,8 @@
     onAuthStateChanged(auth, (user) => {
       isAdmin = Boolean(user);
       adminActionBar.style.display = isAdmin ? 'block' : 'none';
-      openLoginBtn.style.display = isAdmin ? 'none' : 'inline-flex';
-      logoutBtn.style.display = isAdmin ? 'inline-flex' : 'none';
+      openLoginBtn.style.display = isAdmin ? 'none' : 'inline-block';
+      logoutBtn.style.display = isAdmin ? 'inline-block' : 'none';
       if (!isAdmin) closeForm();
       renderProjects();
     });
