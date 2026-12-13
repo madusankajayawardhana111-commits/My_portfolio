@@ -107,140 +107,192 @@
 
   <script src="script.js"></script>
   <script>
-    const defaultProjects = [
-      {
-        id: 'default-1',
-        title: 'UI/UX Design Assignment',
-        category: 'UI/UX Design • Individual',
-        desc: 'Designed a clean, user-friendly interface in Figma focusing on visual hierarchy, accessibility, and interactive user flows.',
-        image: '',
-        tags: ['Figma', 'UI/UX', 'Prototyping'],
-        liveLink: '#',
-        videoLink: ''
+    (function () {
+      // Bump version (v3, v4...) whenever you update defaultProjects in GitHub
+      const STORAGE_KEY = 'rasintha_projects_v3';
+
+      // ============================================================
+      // PERMANENT PROJECTS LIST (Shown on ALL devices: Laptop & Phone)
+      // Tip: Upload image files to GitHub root and put e.g. 'zeroplastic.png'
+      // ============================================================
+      const defaultProjects = [
+        {
+          id: 'proj-zeroplastic',
+          title: 'Zero Plastic Community-UoV | Green Action & Sticker Hub',
+          category: 'Individual',
+          desc: 'A privacy-first community web platform built for the University of Vavuniya ZeroPlastic Club. Features client-side EXIF metadata stripping for safe photo uploads, a dynamic HTML5 Canvas digital badge generator, and a moderated community wall powered by Firebase Firestore.',
+          image: '',
+          tags: ['HTML5', 'CSS3', 'JavaScript', 'HTML5 Canvas', 'Firebase Auth', 'Cloud Firestore', 'GitHub Pages'],
+          liveLink: '',
+          videoLink: ''
+        },
+        {
+          id: 'proj-ai-skills-fest',
+          title: 'AI Skills Fest 2026',
+          category: 'Individual',
+          desc: 'View my verified achievement from Microsoft. Happy to share that I have completed the AI Skills Fest 2026 by Microsoft!',
+          image: '',
+          tags: ['AI Skills Fest', 'Microsoft'],
+          liveLink: '',
+          videoLink: ''
+        },
+        {
+          id: 'proj-elibrary-usa',
+          title: 'eLibraryUSA',
+          category: 'Individual',
+          desc: 'Successfully completed the eLibraryUSA Online Training program organized by American Spaces, gaining practical skills in utilizing digital resources and research tools.',
+          image: '',
+          tags: ['eLibraryUSA', 'American Spaces', 'Digital Research'],
+          liveLink: '',
+          videoLink: ''
+        },
+        {
+          id: 'proj-uiux-assignment',
+          title: 'UI/UX Design Assignment',
+          category: 'UI/UX Design • Individual',
+          desc: 'Designed a clean, user-friendly interface in Figma focusing on visual hierarchy, accessibility, and interactive user flows.',
+          image: '',
+          tags: ['Figma', 'UI/UX', 'Prototyping'],
+          liveLink: '',
+          videoLink: ''
+        }
+      ];
+
+      const projectsContainer = document.getElementById('projectsContainer');
+      const toggleFormBtn = document.getElementById('toggleFormBtn');
+      const cancelFormBtn = document.getElementById('cancelFormBtn');
+      const closeTopBtn = document.getElementById('closeTopBtn');
+      const addProjectSection = document.getElementById('addProjectSection');
+      const projectForm = document.getElementById('projectForm');
+      const fileInput = document.getElementById('pImageFile');
+      const fileNameLabel = document.getElementById('fileNameLabel');
+
+      function closeForm() {
+        addProjectSection.style.display = 'none';
+        projectForm.reset();
+        fileNameLabel.textContent = 'No file selected';
       }
-    ];
 
-    const projectsContainer = document.getElementById('projectsContainer');
-    const toggleFormBtn = document.getElementById('toggleFormBtn');
-    const cancelFormBtn = document.getElementById('cancelFormBtn');
-    const closeTopBtn = document.getElementById('closeTopBtn');
-    const addProjectSection = document.getElementById('addProjectSection');
-    const projectForm = document.getElementById('projectForm');
-    const fileInput = document.getElementById('pImageFile');
-    const fileNameLabel = document.getElementById('fileNameLabel');
-
-    function closeForm() {
-      addProjectSection.style.display = 'none';
-      projectForm.reset();
-      fileNameLabel.textContent = 'No file selected';
-    }
-
-    toggleFormBtn.addEventListener('click', () => {
-      const isHidden = addProjectSection.style.display === 'none';
-      addProjectSection.style.display = isHidden ? 'block' : 'none';
-    });
-
-    cancelFormBtn.addEventListener('click', closeForm);
-    closeTopBtn.addEventListener('click', closeForm);
-
-    fileInput.addEventListener('change', () => {
-      fileNameLabel.textContent = fileInput.files[0] ? fileInput.files[0].name : 'No file selected';
-    });
-
-    function getSavedProjects() {
-      const saved = localStorage.getItem('rasintha_projects');
-      return saved ? JSON.parse(saved) : defaultProjects;
-    }
-
-    function saveProjects(list) {
-      localStorage.setItem('rasintha_projects', JSON.stringify(list));
-    }
-
-    function renderProjects() {
-      const projects = getSavedProjects();
-      projectsContainer.innerHTML = '';
-
-      projects.forEach((proj, index) => {
-        const tagsHtml = (proj.tags || []).map(tag => `<span>${tag.trim()}</span>`).join('');
-        const imgHtml = proj.image
-          ? `<img src="${proj.image}" alt="${proj.title}" class="project-img" />`
-          : `<div class="project-preview">Preview Image</div>`;
-
-        const liveBtn = proj.liveLink ? `<a href="${proj.liveLink}" target="_blank">View Link →</a>` : '';
-        const videoBtn = proj.videoLink ? `<a href="${proj.videoLink}" target="_blank">Watch Video ▶</a>` : '';
-
-        const card = document.createElement('div');
-        card.className = 'card project-card';
-        card.innerHTML = `
-          <div>
-            ${imgHtml}
-            <span class="project-type">${proj.category}</span>
-            <h3>${proj.title}</h3>
-            <p>${proj.desc}</p>
-            <div class="tags">${tagsHtml}</div>
-          </div>
-          <div class="project-footer-row">
-            <div class="project-links">
-              ${liveBtn}
-              ${videoBtn}
-            </div>
-            <button class="delete-btn" onclick="deleteProject(${index})" title="Remove Project">✕</button>
-          </div>
-        `;
-        projectsContainer.appendChild(card);
+      toggleFormBtn.addEventListener('click', function () {
+        const isHidden = addProjectSection.style.display === 'none';
+        addProjectSection.style.display = isHidden ? 'block' : 'none';
       });
-    }
 
-    window.deleteProject = function(index) {
-      if (confirm('Remove this project card?')) {
-        const projects = getSavedProjects();
-        projects.splice(index, 1);
-        saveProjects(projects);
-        renderProjects();
+      cancelFormBtn.addEventListener('click', closeForm);
+      closeTopBtn.addEventListener('click', closeForm);
+
+      fileInput.addEventListener('change', function () {
+        fileNameLabel.textContent = fileInput.files[0] ? fileInput.files[0].name : 'No file selected';
+      });
+
+      function getSavedProjects() {
+        try {
+          const saved = localStorage.getItem(STORAGE_KEY);
+          if (!saved) return defaultProjects.slice();
+          const parsed = JSON.parse(saved);
+          return Array.isArray(parsed) ? parsed : defaultProjects.slice();
+        } catch (err) {
+          return defaultProjects.slice();
+        }
       }
-    };
 
-    projectForm.addEventListener('submit', function(e) {
-      e.preventDefault();
+      function saveProjects(list) {
+        try {
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(list));
+        } catch (err) {
+          // Ignore storage quota errors
+        }
+      }
 
-      const title = document.getElementById('pTitle').value.trim();
-      const category = document.getElementById('pCategory').value.trim();
-      const desc = document.getElementById('pDesc').value.trim();
-      const tagsRaw = document.getElementById('pTags').value.trim();
-      const liveLink = document.getElementById('pLiveLink').value.trim();
-      const videoLink = document.getElementById('pVideoLink').value.trim();
-
-      const tags = tagsRaw ? tagsRaw.split(',').map(t => t.trim()).filter(Boolean) : [];
-
-      const finalizeAdd = (imageDataUrl) => {
+      function renderProjects() {
         const projects = getSavedProjects();
-        projects.unshift({
-          id: Date.now(),
-          title,
-          category,
-          desc,
-          image: imageDataUrl,
-          tags,
-          liveLink,
-          videoLink
+        projectsContainer.innerHTML = '';
+
+        projects.forEach(function (proj, index) {
+          const tagsHtml = (Array.isArray(proj.tags) ? proj.tags : [])
+            .map(function (tag) { return '<span>' + String(tag).trim() + '</span>'; })
+            .join('');
+
+          const imgHtml = proj.image
+            ? '<img src="' + proj.image + '" alt="' + String(proj.title || 'Project') + '" class="project-img" />'
+            : '<div class="project-preview">Preview Image</div>';
+
+          const liveBtn = proj.liveLink ? '<a href="' + proj.liveLink + '" target="_blank" rel="noopener">View Link →</a>' : '';
+          const videoBtn = proj.videoLink ? '<a href="' + proj.videoLink + '" target="_blank" rel="noopener">Watch Video ▶</a>' : '';
+
+          const card = document.createElement('div');
+          card.className = 'card project-card';
+          card.innerHTML =
+            '<div>' +
+              imgHtml +
+              '<span class="project-type">' + String(proj.category || '') + '</span>' +
+              '<h3>' + String(proj.title || '') + '</h3>' +
+              '<p>' + String(proj.desc || '') + '</p>' +
+              '<div class="tags">' + tagsHtml + '</div>' +
+            '</div>' +
+            '<div class="project-footer-row">' +
+              '<div class="project-links">' +
+                liveBtn +
+                videoBtn +
+              '</div>' +
+              '<button type="button" class="delete-btn" onclick="deleteProject(' + index + ')" title="Remove Project">✕</button>' +
+            '</div>';
+
+          projectsContainer.appendChild(card);
         });
-        saveProjects(projects);
-        renderProjects();
-        closeForm();
+      }
+
+      window.deleteProject = function (index) {
+        if (confirm('Remove this project card?')) {
+          const projects = getSavedProjects();
+          projects.splice(index, 1);
+          saveProjects(projects);
+          renderProjects();
+        }
       };
 
-      if (fileInput.files && fileInput.files[0]) {
-        const reader = new FileReader();
-        reader.onload = function(event) {
-          finalizeAdd(event.target.result);
-        };
-        reader.readAsDataURL(fileInput.files[0]);
-      } else {
-        finalizeAdd('');
-      }
-    });
+      projectForm.addEventListener('submit', function (e) {
+        e.preventDefault();
 
-    renderProjects();
+        const title = document.getElementById('pTitle').value.trim();
+        const category = document.getElementById('pCategory').value.trim();
+        const desc = document.getElementById('pDesc').value.trim();
+        const tagsRaw = document.getElementById('pTags').value.trim();
+        const liveLink = document.getElementById('pLiveLink').value.trim();
+        const videoLink = document.getElementById('pVideoLink').value.trim();
+
+        const tags = tagsRaw ? tagsRaw.split(',').map(function (t) { return t.trim(); }).filter(Boolean) : [];
+
+        const finalizeAdd = function (imageDataUrl) {
+          const projects = getSavedProjects();
+          projects.unshift({
+            id: Date.now(),
+            title: title,
+            category: category,
+            desc: desc,
+            image: imageDataUrl,
+            tags: tags,
+            liveLink: liveLink,
+            videoLink: videoLink
+          });
+          saveProjects(projects);
+          renderProjects();
+          closeForm();
+        };
+
+        if (fileInput.files && fileInput.files[0]) {
+          const reader = new FileReader();
+          reader.onload = function (event) {
+            finalizeAdd(event.target.result);
+          };
+          reader.readAsDataURL(fileInput.files[0]);
+        } else {
+          finalizeAdd('');
+        }
+      });
+
+      renderProjects();
+    })();
   </script>
 </body>
 </html>
