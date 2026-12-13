@@ -4,7 +4,7 @@ import { getAuth } from "https://www.gstatic.com/firebasejs/10.12.5/firebase-aut
 import { getFirestore } from "https://www.gstatic.com/firebasejs/10.12.5/firebase-firestore.js";
 
 const firebaseConfig = {
-  apiKey: "AIzaSyAxHKh1E6mL4CjQkZjpoVdkIPTwy9yAho",
+  apiKey: "AIzaSyDO8-NMVkHBlofkiMF9cyedfvNO_KR4F8M",
   authDomain: "mynewportfolio-50945.firebaseapp.com",
   projectId: "mynewportfolio-50945",
   storageBucket: "mynewportfolio-50945.firebasestorage.app",
