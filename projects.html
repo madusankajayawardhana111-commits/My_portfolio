@@ -38,7 +38,7 @@
         <div class="upload-header">
           <div>
             <h3>Add a New Project</h3>
-            <p class="upload-sub">Fill in your project details, media, and links below.</p>
+            <p class="upload-sub">Fill in your project details, image file or link, and links below.</p>
           </div>
           <button type="button" class="close-panel-btn" id="closeTopBtn" aria-label="Close Form">✕</button>
         </div>
@@ -62,7 +62,7 @@
 
           <div class="form-row">
             <div class="form-group">
-              <label for="pImageFile">Preview Image (JPG / PNG)</label>
+              <label for="pImageFile">Preview Image File (JPG / PNG)</label>
               <label for="pImageFile" class="file-drop-btn">
                 <span>Choose Image File</span>
                 <span class="file-name-text" id="fileNameLabel">No file selected</span>
@@ -70,20 +70,28 @@
               <input type="file" id="pImageFile" accept="image/*" class="hidden-file-input" />
             </div>
             <div class="form-group">
-              <label for="pTags">Tags</label>
-              <input type="text" id="pTags" placeholder="Separate tags with commas" />
+              <label for="pImageUrl">Or Image Link (from Form / URL)</label>
+              <input type="url" id="pImageUrl" placeholder="https://... (image link)" />
             </div>
           </div>
 
           <div class="form-row">
             <div class="form-group">
+              <label for="pTags">Tags</label>
+              <input type="text" id="pTags" placeholder="Separate tags with commas" />
+            </div>
+            <div class="form-group">
               <label for="pLiveLink">Figma / Live Link</label>
               <input type="url" id="pLiveLink" placeholder="Paste link here" />
             </div>
+          </div>
+
+          <div class="form-row">
             <div class="form-group">
               <label for="pVideoLink">Video Link</label>
               <input type="url" id="pVideoLink" placeholder="Paste video link here" />
             </div>
+            <div class="form-group"></div>
           </div>
 
           <div class="form-actions">
@@ -108,13 +116,9 @@
   <script src="script.js"></script>
   <script>
     (function () {
-      // Bump version (v3, v4...) whenever you update defaultProjects in GitHub
-      const STORAGE_KEY = 'rasintha_projects_v3';
+      const STORAGE_KEY = 'rasintha_projects_v4';
 
-      // ============================================================
-      // PERMANENT PROJECTS LIST (Shown on ALL devices: Laptop & Phone)
-      // Tip: Upload image files to GitHub root and put e.g. 'zeroplastic.png'
-      // ============================================================
+      // Put GitHub image paths here once you have images, e.g. image: 'zeroplastic.png'
       const defaultProjects = [
         {
           id: 'proj-zeroplastic',
@@ -167,6 +171,15 @@
       const fileInput = document.getElementById('pImageFile');
       const fileNameLabel = document.getElementById('fileNameLabel');
 
+      function escapeAttr(str) {
+        return String(str || '')
+          .replace(/&/g, '&amp;')
+          .replace(/"/g, '&quot;')
+          .replace(/'/g, '&#39;')
+          .replace(/</g, '&lt;')
+          .replace(/>/g, '&gt;');
+      }
+
       function closeForm() {
         addProjectSection.style.display = 'none';
         projectForm.reset();
@@ -210,24 +223,29 @@
 
         projects.forEach(function (proj, index) {
           const tagsHtml = (Array.isArray(proj.tags) ? proj.tags : [])
-            .map(function (tag) { return '<span>' + String(tag).trim() + '</span>'; })
+            .map(function (tag) { return '<span>' + escapeAttr(String(tag).trim()) + '</span>'; })
             .join('');
 
-          const imgHtml = proj.image
-            ? '<img src="' + proj.image + '" alt="' + String(proj.title || 'Project') + '" class="project-img" />'
+          const imgSrc = String(proj.image || '').trim();
+          const imgHtml = imgSrc
+            ? '<img src="' + escapeAttr(imgSrc) + '" alt="' + escapeAttr(proj.title || 'Project') + '" class="project-img" onerror="this.outerHTML=\'<div class=\\\'project-preview\\\'>Preview Image</div>\'" />'
             : '<div class="project-preview">Preview Image</div>';
 
-          const liveBtn = proj.liveLink ? '<a href="' + proj.liveLink + '" target="_blank" rel="noopener">View Link →</a>' : '';
-          const videoBtn = proj.videoLink ? '<a href="' + proj.videoLink + '" target="_blank" rel="noopener">Watch Video ▶</a>' : '';
+          const liveBtn = proj.liveLink
+            ? '<a href="' + escapeAttr(proj.liveLink) + '" target="_blank" rel="noopener">View Link →</a>'
+            : '';
+          const videoBtn = proj.videoLink
+            ? '<a href="' + escapeAttr(proj.videoLink) + '" target="_blank" rel="noopener">Watch Video ▶</a>'
+            : '';
 
           const card = document.createElement('div');
           card.className = 'card project-card';
           card.innerHTML =
             '<div>' +
               imgHtml +
-              '<span class="project-type">' + String(proj.category || '') + '</span>' +
-              '<h3>' + String(proj.title || '') + '</h3>' +
-              '<p>' + String(proj.desc || '') + '</p>' +
+              '<span class="project-type">' + escapeAttr(proj.category || '') + '</span>' +
+              '<h3>' + escapeAttr(proj.title || '') + '</h3>' +
+              '<p>' + escapeAttr(proj.desc || '') + '</p>' +
               '<div class="tags">' + tagsHtml + '</div>' +
             '</div>' +
             '<div class="project-footer-row">' +
@@ -257,20 +275,21 @@
         const title = document.getElementById('pTitle').value.trim();
         const category = document.getElementById('pCategory').value.trim();
         const desc = document.getElementById('pDesc').value.trim();
+        const imageUrlInput = document.getElementById('pImageUrl').value.trim();
         const tagsRaw = document.getElementById('pTags').value.trim();
         const liveLink = document.getElementById('pLiveLink').value.trim();
         const videoLink = document.getElementById('pVideoLink').value.trim();
 
         const tags = tagsRaw ? tagsRaw.split(',').map(function (t) { return t.trim(); }).filter(Boolean) : [];
 
-        const finalizeAdd = function (imageDataUrl) {
+        const finalizeAdd = function (resolvedImage) {
           const projects = getSavedProjects();
           projects.unshift({
             id: Date.now(),
             title: title,
             category: category,
             desc: desc,
-            image: imageDataUrl,
+            image: resolvedImage,
             tags: tags,
             liveLink: liveLink,
             videoLink: videoLink
@@ -287,7 +306,7 @@
           };
           reader.readAsDataURL(fileInput.files[0]);
         } else {
-          finalizeAdd('');
+          finalizeAdd(imageUrlInput);
         }
       });
 
