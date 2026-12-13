@@ -27,12 +27,40 @@
       <div class="container">
         <h1>My <span>Skills</span></h1>
         <p>Tools, languages, and workflows I use across coursework and builds.</p>
-        <div class="header-action">
+        <div class="header-action" id="adminSkillBar" style="display: none;">
           <button type="button" id="toggleSkillFormBtn" class="btn btn-primary">+ Add Skill Category</button>
         </div>
       </div>
     </div>
 
+    <!-- Admin Login Panel -->
+    <section class="container form-section" id="loginSection" style="display: none;">
+      <div class="card upload-box" style="max-width: 440px;">
+        <div class="upload-header">
+          <div>
+            <h3>Admin Login</h3>
+            <p class="upload-sub">Sign in to add or remove skills.</p>
+          </div>
+          <button type="button" class="close-panel-btn" id="closeLoginBtn" aria-label="Close">✕</button>
+        </div>
+        <form id="loginForm" class="project-form">
+          <div class="form-group">
+            <label for="adminEmail">Email</label>
+            <input type="email" id="adminEmail" required />
+          </div>
+          <div class="form-group">
+            <label for="adminPassword">Password</label>
+            <input type="password" id="adminPassword" required />
+          </div>
+          <p id="loginError" style="color: #dc2626; font-size: 0.85rem; display: none;"></p>
+          <div class="form-actions">
+            <button type="submit" class="btn btn-primary">Sign In</button>
+          </div>
+        </form>
+      </div>
+    </section>
+
+    <!-- Add Skill Category Form (Admin Only) -->
     <section class="container form-section" id="addSkillSection" style="display: none;">
       <div class="card upload-box">
         <div class="upload-header">
@@ -61,7 +89,7 @@
           </div>
 
           <div class="form-actions">
-            <button type="submit" class="btn btn-primary">Save Skill Card</button>
+            <button type="submit" id="saveSkillBtn" class="btn btn-primary">Save Skill Card</button>
             <button type="button" id="cancelSkillFormBtn" class="btn btn-outline">Cancel</button>
           </div>
         </form>
@@ -70,199 +98,223 @@
 
     <section class="section">
       <div class="container">
-        <div class="skills-grid" id="skillsContainer"></div>
+        <div class="skills-grid" id="skillsContainer">
+          <p style="text-align: center; grid-column: 1 / -1; color: var(--text-muted);">Loading skills...</p>
+        </div>
       </div>
     </section>
   </main>
 
   <footer>
     <p>© <span id="year"></span> Rasintha. All rights reserved.</p>
+    <div style="margin-top: 8px;">
+      <button type="button" id="openLoginBtn" class="btn btn-outline" style="padding: 5px 12px; font-size: 0.78rem;">Admin Login</button>
+      <button type="button" id="logoutBtn" class="btn btn-outline" style="padding: 5px 12px; font-size: 0.78rem; display: none;">Logout</button>
+    </div>
   </footer>
 
   <script src="script.js"></script>
-  <script>
-    (function () {
-      // Bump version (v3, v4...) whenever you update defaultSkills in GitHub
-      const STORAGE_KEY = 'rasintha_skills_v3';
+  <script type="module">
+    import { auth, db } from "./firebase-config.js";
+    import { signInWithEmailAndPassword, signOut, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.12.5/firebase-auth.js";
+    import { collection, addDoc, updateDoc, deleteDoc, doc, onSnapshot, query, orderBy, serverTimestamp } from "https://www.gstatic.com/firebasejs/10.12.5/firebase-firestore.js";
 
-      // ============================================================
-      // PERMANENT SKILLS LIST (Shown on ALL devices: Laptop & Phone)
-      // ============================================================
-      const defaultSkills = [
-        {
-          id: 'skill-web-dev',
-          category: 'Web Development',
-          desc: 'Building responsive, modern web interfaces and interactive front-end experiences using clean semantic HTML5, CSS3.',
-          tags: ['HTML5', 'CSS3']
-        },
-        {
-          id: 'skill-programming',
-          category: 'Programming',
-          desc: 'Developing structured software solutions, algorithms, and object-oriented applications across multiple programming languages for academic and practical projects.',
-          tags: ['C', 'C++', 'Java']
-        },
-        {
-          id: 'skill-uiux',
-          category: 'UI/UX Design',
-          desc: 'Designing user-centered interfaces, wireframes, and interactive prototypes in Figma with a focus on usability, clean layouts, and modern aesthetics.',
-          tags: ['Figma']
-        },
-        {
-          id: 'skill-design-office',
-          category: 'Design & Office Tools',
-          desc: 'Creating accurate 2D/isometric technical drawings in AutoCAD alongside structured documentation, data organization, and reports using MS Word and Excel.',
-          tags: ['AutoCAD', 'MS Word', 'MS Excel']
-        }
-      ];
+    const skillsContainer = document.getElementById('skillsContainer');
+    const adminSkillBar = document.getElementById('adminSkillBar');
+    const toggleSkillFormBtn = document.getElementById('toggleSkillFormBtn');
+    const cancelSkillFormBtn = document.getElementById('cancelSkillFormBtn');
+    const closeSkillTopBtn = document.getElementById('closeSkillTopBtn');
+    const addSkillSection = document.getElementById('addSkillSection');
+    const skillForm = document.getElementById('skillForm');
+    const saveSkillBtn = document.getElementById('saveSkillBtn');
 
-      const skillsContainer = document.getElementById('skillsContainer');
-      const toggleSkillFormBtn = document.getElementById('toggleSkillFormBtn');
-      const cancelSkillFormBtn = document.getElementById('cancelSkillFormBtn');
-      const closeSkillTopBtn = document.getElementById('closeSkillTopBtn');
-      const addSkillSection = document.getElementById('addSkillSection');
-      const skillForm = document.getElementById('skillForm');
+    const openLoginBtn = document.getElementById('openLoginBtn');
+    const logoutBtn = document.getElementById('logoutBtn');
+    const loginSection = document.getElementById('loginSection');
+    const closeLoginBtn = document.getElementById('closeLoginBtn');
+    const loginForm = document.getElementById('loginForm');
+    const loginError = document.getElementById('loginError');
 
-      function openSkillForm() {
-        addSkillSection.style.display = 'block';
-        addSkillSection.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+    let isAdmin = false;
+    let latestSkills = [];
+
+    function escapeHtml(str) {
+      return String(str || '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+    }
+
+    function closeSkillForm() {
+      addSkillSection.style.display = 'none';
+      skillForm.reset();
+    }
+
+    toggleSkillFormBtn.addEventListener('click', () => {
+      addSkillSection.style.display = addSkillSection.style.display === 'none' ? 'block' : 'none';
+    });
+    cancelSkillFormBtn.addEventListener('click', closeSkillForm);
+    closeSkillTopBtn.addEventListener('click', closeSkillForm);
+
+    openLoginBtn.addEventListener('click', () => {
+      loginSection.style.display = 'block';
+      loginSection.scrollIntoView({ behavior: 'smooth' });
+    });
+    closeLoginBtn.addEventListener('click', () => {
+      loginSection.style.display = 'none';
+      loginError.style.display = 'none';
+    });
+
+    loginForm.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      loginError.style.display = 'none';
+      const email = document.getElementById('adminEmail').value.trim();
+      const password = document.getElementById('adminPassword').value;
+      try {
+        await signInWithEmailAndPassword(auth, email, password);
+        loginForm.reset();
+        loginSection.style.display = 'none';
+      } catch (err) {
+        loginError.textContent = 'Login failed. Check your email and password.';
+        loginError.style.display = 'block';
+      }
+    });
+
+    logoutBtn.addEventListener('click', () => signOut(auth));
+
+    onAuthStateChanged(auth, (user) => {
+      isAdmin = Boolean(user);
+      adminSkillBar.style.display = isAdmin ? 'block' : 'none';
+      openLoginBtn.style.display = isAdmin ? 'none' : 'inline-flex';
+      logoutBtn.style.display = isAdmin ? 'inline-flex' : 'none';
+      if (!isAdmin) closeSkillForm();
+      renderSkills();
+    });
+
+    function renderSkills() {
+      skillsContainer.innerHTML = '';
+
+      if (latestSkills.length === 0) {
+        skillsContainer.innerHTML = '<p style="text-align: center; grid-column: 1 / -1; color: var(--text-muted);">No skills added yet.</p>';
+        return;
       }
 
-      function closeSkillForm() {
-        addSkillSection.style.display = 'none';
-        skillForm.reset();
-      }
+      latestSkills.forEach((item) => {
+        const safeTags = Array.isArray(item.tags) ? item.tags : [];
+        const tagsHtml = safeTags
+          .map((tag, tagIndex) => {
+            const cleanTag = String(tag).trim();
+            if (!cleanTag) return '';
+            const removeBtn = isAdmin
+              ? `<button type="button" class="tag-remove-btn" data-doc-id="${escapeHtml(item.id)}" data-tag-index="${tagIndex}" title="Remove skill">×</button>`
+              : '';
+            return `<span class="skill-tag-item">${escapeHtml(cleanTag)}${removeBtn}</span>`;
+          })
+          .join('');
 
-      toggleSkillFormBtn.addEventListener('click', function () {
-        const isOpen = addSkillSection.style.display !== 'none';
-        if (isOpen) {
-          closeSkillForm();
-        } else {
-          openSkillForm();
-        }
+        const deleteCatBtn = isAdmin
+          ? `<button type="button" class="delete-btn" data-delete-cat-id="${escapeHtml(item.id)}" title="Remove Category">✕</button>`
+          : '';
+
+        const quickAddHtml = isAdmin
+          ? `<div class="quick-tag-row">
+               <input type="text" id="quickTagInput-${escapeHtml(item.id)}" placeholder="Add a skill..." class="quick-tag-input" />
+               <button type="button" class="quick-tag-btn" data-add-tag-id="${escapeHtml(item.id)}">+ Add</button>
+             </div>`
+          : '';
+
+        const card = document.createElement('div');
+        card.className = 'card skill-card';
+        card.innerHTML = `
+          <div>
+            <div class="skill-card-top">
+              <h3>${escapeHtml(item.category)}</h3>
+              ${deleteCatBtn}
+            </div>
+            <p>${escapeHtml(item.desc)}</p>
+            <div class="tags">${tagsHtml}</div>
+          </div>
+          ${quickAddHtml}
+        `;
+        skillsContainer.appendChild(card);
       });
+    }
 
-      cancelSkillFormBtn.addEventListener('click', closeSkillForm);
-      closeSkillTopBtn.addEventListener('click', closeSkillForm);
+    const q = query(collection(db, 'skills'), orderBy('createdAt', 'asc'));
+    onSnapshot(q, (snapshot) => {
+      latestSkills = snapshot.docs.map((d) => ({ id: d.id, ...d.data() }));
+      renderSkills();
+    }, (err) => {
+      console.error(err);
+      skillsContainer.innerHTML = '<p style="text-align: center; grid-column: 1 / -1; color: #dc2626;">Unable to load skills. Check Firebase config & rules.</p>';
+    });
 
-      function getSavedSkills() {
-        try {
-          const raw = localStorage.getItem(STORAGE_KEY);
-          if (!raw) return defaultSkills.slice();
-          const parsed = JSON.parse(raw);
-          return Array.isArray(parsed) ? parsed : defaultSkills.slice();
-        } catch (err) {
-          return defaultSkills.slice();
-        }
+    skillsContainer.addEventListener('click', async (e) => {
+      if (!isAdmin) return;
+      const target = e.target;
+
+      if (target.matches('[data-add-tag-id]')) {
+        const docId = target.getAttribute('data-add-tag-id');
+        const input = document.getElementById('quickTagInput-' + docId);
+        if (!input) return;
+        const val = input.value.trim();
+        if (!val) return;
+        const skillObj = latestSkills.find((s) => s.id === docId);
+        if (!skillObj) return;
+        const updatedTags = [...(skillObj.tags || []), val];
+        await updateDoc(doc(db, 'skills', docId), { tags: updatedTags });
+        return;
       }
 
-      function saveSkills(list) {
-        try {
-          localStorage.setItem(STORAGE_KEY, JSON.stringify(list));
-        } catch (err) {
-          // Ignore storage quota errors
-        }
+      if (target.matches('[data-tag-index]')) {
+        const docId = target.getAttribute('data-doc-id');
+        const tagIndex = Number(target.getAttribute('data-tag-index'));
+        const skillObj = latestSkills.find((s) => s.id === docId);
+        if (!skillObj) return;
+        const updatedTags = [...(skillObj.tags || [])];
+        updatedTags.splice(tagIndex, 1);
+        await updateDoc(doc(db, 'skills', docId), { tags: updatedTags });
+        return;
       }
 
-      function renderSkills() {
-        const skills = getSavedSkills();
-        skillsContainer.innerHTML = '';
-
-        skills.forEach(function (item, catIndex) {
-          const safeTags = Array.isArray(item.tags) ? item.tags : [];
-          const tagsHtml = safeTags
-            .map(function (tag, tagIndex) {
-              const cleanTag = String(tag).trim();
-              return (
-                '<span class="skill-tag-item">' +
-                  cleanTag +
-                  '<button type="button" class="tag-remove-btn" data-cat="' + catIndex + '" data-tag="' + tagIndex + '" title="Remove skill">×</button>' +
-                '</span>'
-              );
-            })
-            .join('');
-
-          const card = document.createElement('div');
-          card.className = 'card skill-card';
-          card.innerHTML =
-            '<div>' +
-              '<div class="skill-card-top">' +
-                '<h3>' + String(item.category || '') + '</h3>' +
-                '<button type="button" class="delete-btn" data-delete-cat="' + catIndex + '" title="Remove Category">✕</button>' +
-              '</div>' +
-              '<p>' + String(item.desc || '') + '</p>' +
-              '<div class="tags">' + tagsHtml + '</div>' +
-            '</div>' +
-            '<div class="quick-tag-row">' +
-              '<input type="text" id="quickTagInput-' + catIndex + '" placeholder="Add a skill..." class="quick-tag-input" />' +
-              '<button type="button" class="quick-tag-btn" data-add-tag="' + catIndex + '">+ Add</button>' +
-            '</div>';
-
-          skillsContainer.appendChild(card);
-        });
+      if (target.matches('[data-delete-cat-id]')) {
+        const docId = target.getAttribute('data-delete-cat-id');
+        if (confirm('Remove this entire skill category permanently?')) {
+          await deleteDoc(doc(db, 'skills', docId));
+        }
       }
+    });
 
-      skillsContainer.addEventListener('click', function (e) {
-        const target = e.target;
+    skillForm.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      if (!isAdmin) return;
 
-        if (target.matches('[data-add-tag]')) {
-          const catIndex = Number(target.getAttribute('data-add-tag'));
-          const input = document.getElementById('quickTagInput-' + catIndex);
-          if (!input) return;
-          const val = input.value.trim();
-          if (!val) return;
-          const skills = getSavedSkills();
-          skills[catIndex].tags.push(val);
-          saveSkills(skills);
-          renderSkills();
-          return;
-        }
+      saveSkillBtn.disabled = true;
+      saveSkillBtn.textContent = 'Saving...';
 
-        if (target.matches('[data-tag]')) {
-          const catIndex = Number(target.getAttribute('data-cat'));
-          const tagIndex = Number(target.getAttribute('data-tag'));
-          const skills = getSavedSkills();
-          skills[catIndex].tags.splice(tagIndex, 1);
-          saveSkills(skills);
-          renderSkills();
-          return;
-        }
-
-        if (target.matches('[data-delete-cat]')) {
-          const catIndex = Number(target.getAttribute('data-delete-cat'));
-          if (confirm('Remove this entire skill category?')) {
-            const skills = getSavedSkills();
-            skills.splice(catIndex, 1);
-            saveSkills(skills);
-            renderSkills();
-          }
-        }
-      });
-
-      skillForm.addEventListener('submit', function (e) {
-        e.preventDefault();
+      try {
         const category = document.getElementById('sCategory').value.trim();
         const desc = document.getElementById('sDesc').value.trim();
         const tagsRaw = document.getElementById('sTags').value.trim();
-        const tags = tagsRaw
-          ? tagsRaw.split(',').map(function (t) { return t.trim(); }).filter(Boolean)
-          : [];
+        const tags = tagsRaw ? tagsRaw.split(',').map((t) => t.trim()).filter(Boolean) : [];
 
-        if (!category || !desc) return;
-
-        const skills = getSavedSkills();
-        skills.push({
-          id: 'skill-' + Date.now(),
-          category: category,
-          desc: desc,
-          tags: tags
+        await addDoc(collection(db, 'skills'), {
+          category,
+          desc,
+          tags,
+          createdAt: serverTimestamp()
         });
-        saveSkills(skills);
-        renderSkills();
-        closeSkillForm();
-      });
 
-      renderSkills();
-    })();
+        closeSkillForm();
+      } catch (err) {
+        alert('Error saving skill: ' + err.message);
+      } finally {
+        saveSkillBtn.disabled = false;
+        saveSkillBtn.textContent = 'Save Skill Card';
+      }
+    });
   </script>
 </body>
 </html>
