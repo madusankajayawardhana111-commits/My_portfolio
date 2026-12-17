@@ -48,120 +48,118 @@
 <body>
   <header class="navbar">
     <div class="container nav-content">
-      <a href="index.html" class="logo">Rasintha<span>.</span></a>
+      <a href="index.html#home" class="logo">I'm Rasintha<span>.</span></a>
       <nav class="nav-links" id="navLinks">
-        <a href="index.html">Home</a>
-        <a href="about.html">About</a>
-        <a href="skills.html">Skills</a>
-        <a href="projects.html" class="active">Projects</a>
-        <a href="contact.html">Contact Me</a>
+        <a href="index.html#home">Home</a>
+        <a href="about.html#about">About</a>
+        <a href="skills.html#skills">Skills</a>
+        <a href="#projects" class="active">Projects</a>
+        <a href="contact.html#contact">Contact Me</a>
       </nav>
       <button class="menu-btn" id="menuBtn" aria-label="Toggle Menu">☰</button>
     </div>
   </header>
 
   <main>
-    <div class="page-header">
+    <section id="projects" class="section">
       <div class="container">
-        <h1>My <span>Projects</span></h1>
-        <p>Selected assignments, UI/UX designs, and technical builds.</p>
-        <div class="header-action" id="adminActionBar" style="display: none;">
-          <button id="toggleFormBtn" class="btn btn-primary">+ Add New Project</button>
-        </div>
-      </div>
-    </div>
-
-    <!-- Admin Login Panel (Glassmorphism) -->
-    <section class="container form-section" id="loginSection" style="display: none;">
-      <div class="card upload-box glass-login-card" style="max-width: 440px;">
-        <div class="upload-header">
-          <div>
-            <h3>Admin Login</h3>
-            <p class="upload-sub">Sign in to add or remove projects.</p>
+        <div class="page-header">
+          <h1>My <span>Projects</span></h1>
+          <p>Selected assignments, UI/UX designs, and technical builds.</p>
+          <div class="header-action" id="adminActionBar" style="display: none;">
+            <button id="toggleFormBtn" class="btn btn-primary">+ Add New Project</button>
           </div>
-          <button type="button" class="close-panel-btn" id="closeLoginBtn" aria-label="Close">✕</button>
-        </div>
-        <form id="loginForm" class="project-form">
-          <div class="form-group">
-            <label for="adminEmail">Email</label>
-            <input type="email" id="adminEmail" required />
-          </div>
-          <div class="form-group">
-            <label for="adminPassword">Password</label>
-            <input type="password" id="adminPassword" required />
-          </div>
-          <p id="loginError" style="color: #dc2626; font-size: 0.85rem; display: none;"></p>
-          <div class="form-actions">
-            <button type="submit" class="btn btn-primary">Sign In</button>
-          </div>
-        </form>
-      </div>
-    </section>
-
-    <!-- Add Project Form (Admin Only) -->
-    <section class="container form-section" id="addProjectSection" style="display: none;">
-      <div class="card upload-box">
-        <div class="upload-header">
-          <div>
-            <h3>Add a New Project</h3>
-            <p class="upload-sub">Fill in your project details, media, and links below.</p>
-          </div>
-          <button type="button" class="close-panel-btn" id="closeTopBtn" aria-label="Close Form">✕</button>
         </div>
 
-        <form id="projectForm" class="project-form">
-          <div class="form-row">
-            <div class="form-group">
-              <label for="pTitle">Project Title *</label>
-              <input type="text" id="pTitle" placeholder="Project title" required />
+        <!-- Admin Login Panel (Glassmorphism) -->
+        <div class="container form-section" id="loginSection" style="display: none;">
+          <div class="card upload-box glass-login-card" style="max-width: 440px;">
+            <div class="upload-header">
+              <div>
+                <h3>Admin Login</h3>
+                <p class="upload-sub">Sign in to add or remove projects.</p>
+              </div>
+              <button type="button" class="close-panel-btn" id="closeLoginBtn" aria-label="Close">✕</button>
             </div>
-            <div class="form-group">
-              <label for="pCategory">Category / Type *</label>
-              <input type="text" id="pCategory" placeholder="Individual or Group / Field" required />
-            </div>
+            <form id="loginForm" class="project-form">
+              <div class="form-group">
+                <label for="adminEmail">Email</label>
+                <input type="email" id="adminEmail" required />
+              </div>
+              <div class="form-group">
+                <label for="adminPassword">Password</label>
+                <input type="password" id="adminPassword" required />
+              </div>
+              <p id="loginError" style="color: #dc2626; font-size: 0.85rem; display: none;"></p>
+              <div class="form-actions">
+                <button type="submit" class="btn btn-primary">Sign In</button>
+              </div>
+            </form>
           </div>
+        </div>
 
-          <div class="form-group">
-            <label for="pDesc">Description *</label>
-            <textarea id="pDesc" rows="3" placeholder="Write project overview, tools, and your role..." required></textarea>
-          </div>
-
-          <div class="form-row">
-            <div class="form-group">
-              <label for="pImageFile">Preview Image (JPG / PNG)</label>
-              <label for="pImageFile" class="file-drop-btn">
-                <span>Choose Image File</span>
-                <span class="file-name-text" id="fileNameLabel">No file selected</span>
-              </label>
-              <input type="file" id="pImageFile" accept="image/*" class="hidden-file-input" />
+        <!-- Add Project Form (Admin Only) -->
+        <div class="container form-section" id="addProjectSection" style="display: none;">
+          <div class="card upload-box">
+            <div class="upload-header">
+              <div>
+                <h3>Add a New Project</h3>
+                <p class="upload-sub">Fill in your project details, media, and links below.</p>
+              </div>
+              <button type="button" class="close-panel-btn" id="closeTopBtn" aria-label="Close Form">✕</button>
             </div>
-            <div class="form-group">
-              <label for="pTags">Tags</label>
-              <input type="text" id="pTags" placeholder="Separate tags with commas" />
-            </div>
-          </div>
 
-          <div class="form-row">
-            <div class="form-group">
-              <label for="pLiveLink">Figma / Live Link</label>
-              <input type="url" id="pLiveLink" placeholder="Paste link here" />
-            </div>
-            <div class="form-group">
-              <label for="pVideoLink">Video Link</label>
-              <input type="url" id="pVideoLink" placeholder="Paste video link here" />
-            </div>
-          </div>
+            <form id="projectForm" class="project-form">
+              <div class="form-row">
+                <div class="form-group">
+                  <label for="pTitle">Project Title *</label>
+                  <input type="text" id="pTitle" placeholder="Project title" required />
+                </div>
+                <div class="form-group">
+                  <label for="pCategory">Category / Type *</label>
+                  <input type="text" id="pCategory" placeholder="Individual or Group / Field" required />
+                </div>
+              </div>
 
-          <div class="form-actions">
-            <button type="submit" id="saveProjectBtn" class="btn btn-primary">Save Project</button>
-            <button type="button" id="cancelFormBtn" class="btn btn-outline">Cancel</button>
-          </div>
-        </form>
-      </div>
-    </section>
+              <div class="form-group">
+                <label for="pDesc">Description *</label>
+                <textarea id="pDesc" rows="3" placeholder="Write project overview, tools, and your role..." required></textarea>
+              </div>
 
-    <section class="section">
-      <div class="container">
+              <div class="form-row">
+                <div class="form-group">
+                  <label for="pImageFile">Preview Image (JPG / PNG)</label>
+                  <label for="pImageFile" class="file-drop-btn">
+                    <span>Choose Image File</span>
+                    <span class="file-name-text" id="fileNameLabel">No file selected</span>
+                  </label>
+                  <input type="file" id="pImageFile" accept="image/*" class="hidden-file-input" />
+                </div>
+                <div class="form-group">
+                  <label for="pTags">Tags</label>
+                  <input type="text" id="pTags" placeholder="Separate tags with commas" />
+                </div>
+              </div>
+
+              <div class="form-row">
+                <div class="form-group">
+                  <label for="pLiveLink">Figma / Live Link</label>
+                  <input type="url" id="pLiveLink" placeholder="Paste link here" />
+                </div>
+                <div class="form-group">
+                  <label for="pVideoLink">Video Link</label>
+                  <input type="url" id="pVideoLink" placeholder="Paste video link here" />
+                </div>
+              </div>
+
+              <div class="form-actions">
+                <button type="submit" id="saveProjectBtn" class="btn btn-primary">Save Project</button>
+                <button type="button" id="cancelFormBtn" class="btn btn-outline">Cancel</button>
+              </div>
+            </form>
+          </div>
+        </div>
+
         <div class="projects-grid" id="projectsContainer">
           <p style="text-align: center; grid-column: 1 / -1; color: var(--text-muted);">Loading projects...</p>
         </div>
