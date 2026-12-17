@@ -6,6 +6,44 @@
   <title>Rasintha | Portfolio</title>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="style.css" />
+  <style>
+    .footer-admin-link {
+      background: none;
+      border: none;
+      color: inherit;
+      opacity: 0.45;
+      font-size: 0.75rem;
+      font-family: inherit;
+      cursor: pointer;
+      padding: 2px 6px;
+      text-decoration: none;
+      transition: opacity 0.2s ease;
+    }
+    .footer-admin-link:hover {
+      opacity: 0.9;
+      text-decoration: underline;
+    }
+    .glass-login-card {
+      background: rgba(255, 255, 255, 0.22) !important;
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
+      border: 1px solid rgba(255, 255, 255, 0.5) !important;
+      border-radius: 18px;
+      box-shadow: 0 12px 32px rgba(15, 23, 42, 0.12);
+    }
+    .glass-login-card input {
+      background: rgba(255, 255, 255, 0.55);
+      backdrop-filter: blur(8px);
+      -webkit-backdrop-filter: blur(8px);
+      border: 1px solid rgba(255, 255, 255, 0.65);
+      border-radius: 10px;
+    }
+    .glass-login-card input:focus {
+      outline: none;
+      background: rgba(255, 255, 255, 0.85);
+      border-color: rgba(15, 23, 42, 0.35);
+    }
+  </style>
 </head>
 <body>
   <header class="navbar">
@@ -18,22 +56,25 @@
         <a href="#projects">Projects</a>
         <a href="#contact">Contact Me</a>
       </nav>
-      <button class="menu-btn" id="menuBtn" aria-label="Toggle Menu">&#9776;</button>
+      <button class="menu-btn" id="menuBtn" aria-label="Toggle Menu">☰</button>
     </div>
   </header>
 
   <main>
+    <!-- Home / Hero -->
     <section id="home" class="hero">
       <div class="container hero-stack">
+        <!-- Image on Top -->
         <div class="hero-avatar-card">
-          <img src="profile.jpg" alt="Rasintha" class="hero-avatar" />
+          <img src="profile.jpg" alt="no image" class="hero-avatar" />
         </div>
 
+        <!-- Text Below Image -->
         <span class="badge">Portfolio</span>
         <h1>Hi, I'm <span class="highlight">Rasintha</span></h1>
         <h2>BICT (Hons) Undergraduate</h2>
         <p class="hero-desc">
-          Building clean user interfaces, practical software projects, and hands-on prototypes. Explore my profile, skills, and project works below.
+          Building clean user interfaces, practical software projects, and hands-on prototypes. Explore my profile, skills, and project works across the pages.
         </p>
         <div class="hero-buttons">
           <a href="#projects" class="btn btn-primary">View Projects</a>
@@ -41,11 +82,608 @@
         </div>
       </div>
     </section>
+
+    <!-- Admin Login Panel (Glassmorphism) -->
+    <section class="container form-section" id="loginSection" style="display: none;">
+      <div class="card upload-box glass-login-card" style="max-width: 440px;">
+        <div class="upload-header">
+          <div>
+            <h3>Admin Login</h3>
+            <p class="upload-sub">Sign in to add or remove skills and projects.</p>
+          </div>
+          <button type="button" class="close-panel-btn" id="closeLoginBtn" aria-label="Close">✕</button>
+        </div>
+        <form id="loginForm" class="project-form">
+          <div class="form-group">
+            <label for="adminEmail">Email</label>
+            <input type="email" id="adminEmail" required />
+          </div>
+          <div class="form-group">
+            <label for="adminPassword">Password</label>
+            <input type="password" id="adminPassword" required />
+          </div>
+          <p id="loginError" style="color: #dc2626; font-size: 0.85rem; display: none;"></p>
+          <div class="form-actions">
+            <button type="submit" class="btn btn-primary">Sign In</button>
+          </div>
+        </form>
+      </div>
+    </section>
+
+    <!-- About Section -->
+    <div id="about">
+      <div class="page-header">
+        <div class="container">
+          <h1>About <span>Me</span></h1>
+          <p>Background, interests, and how I approach design and development.</p>
+        </div>
+      </div>
+
+      <section class="section">
+        <div class="container">
+          <div class="card about-box">
+            <h3>Who I Am</h3>
+            <p>
+              I'm Rasintha, an undergraduate pursuing a <strong>4-year BICT (Hons) degree</strong> at the <strong>University of Vavuniya</strong>. Driven by curiosity, I enjoy turning ideas into clean user interfaces, practical software, and hands-on technical builds.
+            </p>
+
+            <p>
+              Alongside my studies, I serve as the <strong>Assistant Director of Public Relations</strong> for the ZeroPlastic Club at the University of Vavuniya—helping share sustainability initiatives and connect people with meaningful environmental action.
+            </p>
+
+            <p>
+              As an active Leo Club member, I value teamwork, service, and continuous growth. Whether collaborating on a group assignment or leading outreach, I bring a people-first, detail-oriented mindset to everything I build.
+            </p>
+          </div>
+        </div>
+      </section>
+    </div>
+
+    <!-- Skills Section -->
+    <div id="skills">
+      <div class="page-header">
+        <div class="container">
+          <h1>My <span>Skills</span></h1>
+          <p>Tools, languages, and workflows I use across coursework and builds.</p>
+          <div class="header-action" id="adminSkillBar" style="display: none;">
+            <button type="button" id="toggleSkillFormBtn" class="btn btn-primary">+ Add Skill Category</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Add Skill Category Form (Admin Only) -->
+      <section class="container form-section" id="addSkillSection" style="display: none;">
+        <div class="card upload-box">
+          <div class="upload-header">
+            <div>
+              <h3>Add a Skill Category</h3>
+              <p class="upload-sub">Add a new skill group and list your tools or technologies below.</p>
+            </div>
+            <button type="button" class="close-panel-btn" id="closeSkillTopBtn" aria-label="Close Form">✕</button>
+          </div>
+
+          <form id="skillForm" class="project-form">
+            <div class="form-row">
+              <div class="form-group">
+                <label for="sCategory">Category Title *</label>
+                <input type="text" id="sCategory" placeholder="Category name" required />
+              </div>
+              <div class="form-group">
+                <label for="sTags">Skills / Tools *</label>
+                <input type="text" id="sTags" placeholder="Separate skills with commas" required />
+              </div>
+            </div>
+
+            <div class="form-group">
+              <label for="sDesc">Short Description *</label>
+              <textarea id="sDesc" rows="2" placeholder="Briefly describe how you use these skills..." required></textarea>
+            </div>
+
+            <div class="form-actions">
+              <button type="submit" id="saveSkillBtn" class="btn btn-primary">Save Skill Card</button>
+              <button type="button" id="cancelSkillFormBtn" class="btn btn-outline">Cancel</button>
+            </div>
+          </form>
+        </div>
+      </section>
+
+      <section class="section">
+        <div class="container">
+          <div class="skills-grid" id="skillsContainer">
+            <p style="text-align: center; grid-column: 1 / -1; color: var(--text-muted);">Loading skills...</p>
+          </div>
+        </div>
+      </section>
+    </div>
+
+    <!-- Projects Section -->
+    <div id="projects">
+      <div class="page-header">
+        <div class="container">
+          <h1>My <span>Projects</span></h1>
+          <p>Selected assignments, UI/UX designs, and technical builds.</p>
+          <div class="header-action" id="adminActionBar" style="display: none;">
+            <button id="toggleFormBtn" class="btn btn-primary">+ Add New Project</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Add Project Form (Admin Only) -->
+      <section class="container form-section" id="addProjectSection" style="display: none;">
+        <div class="card upload-box">
+          <div class="upload-header">
+            <div>
+              <h3>Add a New Project</h3>
+              <p class="upload-sub">Fill in your project details, media, and links below.</p>
+            </div>
+            <button type="button" class="close-panel-btn" id="closeTopBtn" aria-label="Close Form">✕</button>
+          </div>
+
+          <form id="projectForm" class="project-form">
+            <div class="form-row">
+              <div class="form-group">
+                <label for="pTitle">Project Title *</label>
+                <input type="text" id="pTitle" placeholder="Project title" required />
+              </div>
+              <div class="form-group">
+                <label for="pCategory">Category / Type *</label>
+                <input type="text" id="pCategory" placeholder="Individual or Group / Field" required />
+              </div>
+            </div>
+
+            <div class="form-group">
+              <label for="pDesc">Description *</label>
+              <textarea id="pDesc" rows="3" placeholder="Write project overview, tools, and your role..." required></textarea>
+            </div>
+
+            <div class="form-row">
+              <div class="form-group">
+                <label for="pImageFile">Preview Image (JPG / PNG)</label>
+                <label for="pImageFile" class="file-drop-btn">
+                  <span>Choose Image File</span>
+                  <span class="file-name-text" id="fileNameLabel">No file selected</span>
+                </label>
+                <input type="file" id="pImageFile" accept="image/*" class="hidden-file-input" />
+              </div>
+              <div class="form-group">
+                <label for="pTags">Tags</label>
+                <input type="text" id="pTags" placeholder="Separate tags with commas" />
+              </div>
+            </div>
+
+            <div class="form-row">
+              <div class="form-group">
+                <label for="pLiveLink">Figma / Live Link</label>
+                <input type="url" id="pLiveLink" placeholder="Paste link here" />
+              </div>
+              <div class="form-group">
+                <label for="pVideoLink">Video Link</label>
+                <input type="url" id="pVideoLink" placeholder="Paste video link here" />
+              </div>
+            </div>
+
+            <div class="form-actions">
+              <button type="submit" id="saveProjectBtn" class="btn btn-primary">Save Project</button>
+              <button type="button" id="cancelFormBtn" class="btn btn-outline">Cancel</button>
+            </div>
+          </form>
+        </div>
+      </section>
+
+      <section class="section">
+        <div class="container">
+          <div class="projects-grid" id="projectsContainer">
+            <p style="text-align: center; grid-column: 1 / -1; color: var(--text-muted);">Loading projects...</p>
+          </div>
+        </div>
+      </section>
+    </div>
+
+    <!-- Contact Section -->
+    <div id="contact">
+      <div class="page-header">
+        <div class="container">
+          <h1>Contact <span>Me</span></h1>
+          <p>Reach out for projects, collaborations, or general inquiries.</p>
+        </div>
+      </div>
+
+      <section class="section">
+        <div class="container">
+          <div class="card contact-card">
+            <h3>Get in Touch</h3>
+            <p>Click below to send an email or connect on your preferred platform.</p>
+            <div class="contact-links">
+              <a href="mailto:madusankajayawardhana111@gmail.com" class="btn btn-primary">Send Email</a>
+              <a href="https://github.com/madusankajayawardhana111-commits" target="_blank" rel="noopener" class="btn btn-outline">GitHub</a>
+              <a href="https://linkedin.com/in/madusankajayawardhana111" target="_blank" rel="noopener" class="btn btn-outline">LinkedIn</a>
+            </div>
+          </div>
+        </div>
+      </section>
+    </div>
   </main>
 
   <footer>
     <p>© <span id="year"></span> Rasintha. All rights reserved.</p>
+    <div style="margin-top: 4px;">
+      <button type="button" id="openLoginBtn" class="footer-admin-link">Admin</button>
+      <button type="button" id="logoutBtn" class="footer-admin-link" style="display: none;">Logout</button>
+    </div>
   </footer>
+
   <script src="script.js"></script>
+  <script type="module">
+    import { auth, db } from "./firebase-config.js";
+    import { signInWithEmailAndPassword, signOut, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.12.5/firebase-auth.js";
+    import { collection, addDoc, updateDoc, deleteDoc, doc, onSnapshot, query, orderBy, serverTimestamp } from "https://www.gstatic.com/firebasejs/10.12.5/firebase-firestore.js";
+
+    const openLoginBtn = document.getElementById('openLoginBtn');
+    const logoutBtn = document.getElementById('logoutBtn');
+    const loginSection = document.getElementById('loginSection');
+    const closeLoginBtn = document.getElementById('closeLoginBtn');
+    const loginForm = document.getElementById('loginForm');
+    const loginError = document.getElementById('loginError');
+
+    const skillsContainer = document.getElementById('skillsContainer');
+    const adminSkillBar = document.getElementById('adminSkillBar');
+    const toggleSkillFormBtn = document.getElementById('toggleSkillFormBtn');
+    const cancelSkillFormBtn = document.getElementById('cancelSkillFormBtn');
+    const closeSkillTopBtn = document.getElementById('closeSkillTopBtn');
+    const addSkillSection = document.getElementById('addSkillSection');
+    const skillForm = document.getElementById('skillForm');
+    const saveSkillBtn = document.getElementById('saveSkillBtn');
+
+    const projectsContainer = document.getElementById('projectsContainer');
+    const adminActionBar = document.getElementById('adminActionBar');
+    const toggleFormBtn = document.getElementById('toggleFormBtn');
+    const cancelFormBtn = document.getElementById('cancelFormBtn');
+    const closeTopBtn = document.getElementById('closeTopBtn');
+    const addProjectSection = document.getElementById('addProjectSection');
+    const projectForm = document.getElementById('projectForm');
+    const saveProjectBtn = document.getElementById('saveProjectBtn');
+    const fileInput = document.getElementById('pImageFile');
+    const fileNameLabel = document.getElementById('fileNameLabel');
+
+    let isAdmin = false;
+    let latestSkills = [];
+    let latestProjects = [];
+
+    function escapeHtml(str) {
+      return String(str || '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+    }
+
+    function compressImage(file, maxWidth = 900, quality = 0.78) {
+      return new Promise((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onload = (e) => {
+          const img = new Image();
+          img.onload = () => {
+            const scale = Math.min(1, maxWidth / img.width);
+            const canvas = document.createElement('canvas');
+            canvas.width = Math.round(img.width * scale);
+            canvas.height = Math.round(img.height * scale);
+            const ctx = canvas.getContext('2d');
+            ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+            resolve(canvas.toDataURL('image/jpeg', quality));
+          };
+          img.onerror = reject;
+          img.src = e.target.result;
+        };
+        reader.onerror = reject;
+        reader.readAsDataURL(file);
+      });
+    }
+
+    // Login / Logout
+    openLoginBtn.addEventListener('click', () => {
+      loginSection.style.display = 'block';
+      loginSection.scrollIntoView({ behavior: 'smooth' });
+    });
+    closeLoginBtn.addEventListener('click', () => {
+      loginSection.style.display = 'none';
+      loginError.style.display = 'none';
+    });
+
+    loginForm.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      loginError.style.display = 'none';
+      const email = document.getElementById('adminEmail').value.trim();
+      const password = document.getElementById('adminPassword').value;
+      try {
+        await signInWithEmailAndPassword(auth, email, password);
+        loginForm.reset();
+        loginSection.style.display = 'none';
+      } catch (err) {
+        loginError.textContent = 'Login failed. Check your email and password.';
+        loginError.style.display = 'block';
+      }
+    });
+
+    logoutBtn.addEventListener('click', () => signOut(auth));
+
+    function closeSkillForm() {
+      addSkillSection.style.display = 'none';
+      skillForm.reset();
+    }
+    toggleSkillFormBtn.addEventListener('click', () => {
+      addSkillSection.style.display = addSkillSection.style.display === 'none' ? 'block' : 'none';
+    });
+    cancelSkillFormBtn.addEventListener('click', closeSkillForm);
+    closeSkillTopBtn.addEventListener('click', closeSkillForm);
+
+    function closeProjectForm() {
+      addProjectSection.style.display = 'none';
+      projectForm.reset();
+      fileNameLabel.textContent = 'No file selected';
+    }
+    toggleFormBtn.addEventListener('click', () => {
+      addProjectSection.style.display = addProjectSection.style.display === 'none' ? 'block' : 'none';
+    });
+    cancelFormBtn.addEventListener('click', closeProjectForm);
+    closeTopBtn.addEventListener('click', closeProjectForm);
+
+    fileInput.addEventListener('change', () => {
+      fileNameLabel.textContent = fileInput.files[0] ? fileInput.files[0].name : 'No file selected';
+    });
+
+    onAuthStateChanged(auth, (user) => {
+      isAdmin = Boolean(user);
+      adminSkillBar.style.display = isAdmin ? 'block' : 'none';
+      openLoginBtn.style.display = isAdmin ? 'none' : 'inline-block';
+      logoutBtn.style.display = isAdmin ? 'inline-block' : 'none';
+      if (!isAdmin) {
+        closeSkillForm();
+        closeProjectForm();
+      }
+      renderSkills();
+      renderProjects();
+    });
+
+    // Render Skills
+    function renderSkills() {
+      skillsContainer.innerHTML = '';
+
+      if (latestSkills.length === 0) {
+        skillsContainer.innerHTML = '<p style="text-align: center; grid-column: 1 / -1; color: var(--text-muted);">No skills added yet.</p>';
+        return;
+      }
+
+      latestSkills.forEach((item) => {
+        const safeTags = Array.isArray(item.tags) ? item.tags : [];
+        const tagsHtml = safeTags
+          .map((tag, tagIndex) => {
+            const cleanTag = String(tag).trim();
+            if (!cleanTag) return '';
+            const removeBtn = isAdmin
+              ? `<button type="button" class="tag-remove-btn" data-doc-id="${escapeHtml(item.id)}" data-tag-index="${tagIndex}" title="Remove skill">×</button>`
+              : '';
+            return `<span class="skill-tag-item">${escapeHtml(cleanTag)}${removeBtn}</span>`;
+          })
+          .join('');
+
+        const deleteCatBtn = isAdmin
+          ? `<button type="button" class="delete-btn" data-delete-cat-id="${escapeHtml(item.id)}" title="Remove Category">✕</button>`
+          : '';
+
+        const quickAddHtml = isAdmin
+          ? `<div class="quick-tag-row">
+               <input type="text" id="quickTagInput-${escapeHtml(item.id)}" placeholder="Add a skill..." class="quick-tag-input" />
+               <button type="button" class="quick-tag-btn" data-add-tag-id="${escapeHtml(item.id)}">+ Add</button>
+             </div>`
+          : '';
+
+        const card = document.createElement('div');
+        card.className = 'card skill-card';
+        card.innerHTML = `
+          <div>
+            <div class="skill-card-top">
+              <h3>${escapeHtml(item.category)}</h3>
+              ${deleteCatBtn}
+            </div>
+            <p>${escapeHtml(item.desc)}</p>
+            <div class="tags">${tagsHtml}</div>
+          </div>
+          ${quickAddHtml}
+        `;
+        skillsContainer.appendChild(card);
+      });
+    }
+
+    const qSkills = query(collection(db, 'skills'), orderBy('createdAt', 'asc'));
+    onSnapshot(qSkills, (snapshot) => {
+      latestSkills = snapshot.docs.map((d) => ({ id: d.id, ...d.data() }));
+      renderSkills();
+    }, (err) => {
+      console.error(err);
+      skillsContainer.innerHTML = '<p style="text-align: center; grid-column: 1 / -1; color: #dc2626;">Unable to load skills. Check Firebase config & rules.</p>';
+    });
+
+    skillsContainer.addEventListener('click', async (e) => {
+      if (!isAdmin) return;
+      const target = e.target;
+
+      if (target.matches('[data-add-tag-id]')) {
+        const docId = target.getAttribute('data-add-tag-id');
+        const input = document.getElementById('quickTagInput-' + docId);
+        if (!input) return;
+        const val = input.value.trim();
+        if (!val) return;
+        const skillObj = latestSkills.find((s) => s.id === docId);
+        if (!skillObj) return;
+        const updatedTags = [...(skillObj.tags || []), val];
+        await updateDoc(doc(db, 'skills', docId), { tags: updatedTags });
+        return;
+      }
+
+      if (target.matches('[data-tag-index]')) {
+        const docId = target.getAttribute('data-doc-id');
+        const tagIndex = Number(target.getAttribute('data-tag-index'));
+        const skillObj = latestSkills.find((s) => s.id === docId);
+        if (!skillObj) return;
+        const updatedTags = [...(skillObj.tags || [])];
+        updatedTags.splice(tagIndex, 1);
+        await updateDoc(doc(db, 'skills', docId), { tags: updatedTags });
+        return;
+      }
+
+      if (target.matches('[data-delete-cat-id]')) {
+        const docId = target.getAttribute('data-delete-cat-id');
+        if (confirm('Remove this entire skill category permanently?')) {
+          await deleteDoc(doc(db, 'skills', docId));
+        }
+      }
+    });
+
+    skillForm.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      if (!isAdmin) return;
+
+      saveSkillBtn.disabled = true;
+      saveSkillBtn.textContent = 'Saving...';
+
+      try {
+        const category = document.getElementById('sCategory').value.trim();
+        const desc = document.getElementById('sDesc').value.trim();
+        const tagsRaw = document.getElementById('sTags').value.trim();
+        const tags = tagsRaw ? tagsRaw.split(',').map((t) => t.trim()).filter(Boolean) : [];
+
+        await addDoc(collection(db, 'skills'), {
+          category,
+          desc,
+          tags,
+          createdAt: serverTimestamp()
+        });
+
+        closeSkillForm();
+      } catch (err) {
+        alert('Error saving skill: ' + err.message);
+      } finally {
+        saveSkillBtn.disabled = false;
+        saveSkillBtn.textContent = 'Save Skill Card';
+      }
+    });
+
+    // Render Projects
+    function renderProjects() {
+      projectsContainer.innerHTML = '';
+
+      if (latestProjects.length === 0) {
+        projectsContainer.innerHTML = '<p style="text-align: center; grid-column: 1 / -1; color: var(--text-muted);">No projects added yet.</p>';
+        return;
+      }
+
+      latestProjects.forEach((proj) => {
+        const tagsHtml = (Array.isArray(proj.tags) ? proj.tags : [])
+          .map((tag) => {
+            const cleanTag = String(tag).trim();
+            return cleanTag ? `<span>${escapeHtml(cleanTag)}</span>` : '';
+          })
+          .join('');
+
+        const imgHtml = proj.image
+          ? `<img src="${escapeHtml(proj.image)}" alt="${escapeHtml(proj.title)}" class="project-img" />`
+          : `<div class="project-preview">Preview Image</div>`;
+
+        const liveBtn = proj.liveLink
+          ? `<a href="${escapeHtml(proj.liveLink)}" target="_blank" rel="noopener">View Link →</a>`
+          : '';
+        const videoBtn = proj.videoLink
+          ? `<a href="${escapeHtml(proj.videoLink)}" target="_blank" rel="noopener">Watch Video ▶</a>`
+          : '';
+        const deleteBtn = isAdmin
+          ? `<button type="button" class="delete-btn" data-delete-id="${escapeHtml(proj.id)}" title="Remove Project">✕</button>`
+          : '';
+
+        const card = document.createElement('div');
+        card.className = 'card project-card';
+        card.innerHTML = `
+          <div>
+            ${imgHtml}
+            <span class="project-type">${escapeHtml(proj.category)}</span>
+            <h3>${escapeHtml(proj.title)}</h3>
+            <p>${escapeHtml(proj.desc)}</p>
+            <div class="tags">${tagsHtml}</div>
+          </div>
+          <div class="project-footer-row">
+            <div class="project-links">
+              ${liveBtn}
+              ${videoBtn}
+            </div>
+            ${deleteBtn}
+          </div>
+        `;
+        projectsContainer.appendChild(card);
+      });
+    }
+
+    const qProjects = query(collection(db, 'projects'), orderBy('createdAt', 'desc'));
+    onSnapshot(qProjects, (snapshot) => {
+      latestProjects = snapshot.docs.map((d) => ({ id: d.id, ...d.data() }));
+      renderProjects();
+    }, (err) => {
+      console.error(err);
+      projectsContainer.innerHTML = '<p style="text-align: center; grid-column: 1 / -1; color: #dc2626;">Unable to load projects. Check Firebase config & rules.</p>';
+    });
+
+    projectsContainer.addEventListener('click', async (e) => {
+      const btn = e.target.closest('[data-delete-id]');
+      if (!btn || !isAdmin) return;
+      const docId = btn.getAttribute('data-delete-id');
+      if (confirm('Remove this project card permanently?')) {
+        try {
+          await deleteDoc(doc(db, 'projects', docId));
+        } catch (err) {
+          alert('Delete failed: ' + err.message);
+        }
+      }
+    });
+
+    projectForm.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      if (!isAdmin) return;
+
+      saveProjectBtn.disabled = true;
+      saveProjectBtn.textContent = 'Saving...';
+
+      try {
+        const title = document.getElementById('pTitle').value.trim();
+        const category = document.getElementById('pCategory').value.trim();
+        const desc = document.getElementById('pDesc').value.trim();
+        const tagsRaw = document.getElementById('pTags').value.trim();
+        const liveLink = document.getElementById('pLiveLink').value.trim();
+        const videoLink = document.getElementById('pVideoLink').value.trim();
+        const tags = tagsRaw ? tagsRaw.split(',').map((t) => t.trim()).filter(Boolean) : [];
+
+        let imageData = '';
+        if (fileInput.files && fileInput.files[0]) {
+          imageData = await compressImage(fileInput.files[0]);
+        }
+
+        await addDoc(collection(db, 'projects'), {
+          title,
+          category,
+          desc,
+          image: imageData,
+          tags,
+          liveLink,
+          videoLink,
+          createdAt: serverTimestamp()
+        });
+
+        closeProjectForm();
+      } catch (err) {
+        alert('Error saving project: ' + err.message);
+      } finally {
+        saveProjectBtn.disabled = false;
+        saveProjectBtn.textContent = 'Save Project';
+      }
+    });
+  </script>
 </body>
 </html>
