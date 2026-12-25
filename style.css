@@ -1,11 +1,17 @@
+html {
+  scroll-behavior: smooth;
+}
+
+section {
+  scroll-margin-top: 80px;
+}
+
 :root {
   --text-main: #0f172a;
   --text-muted: #334155;
   --accent: #0d9488;
   --accent-hover: #0f766e;
   --accent-soft: rgba(13, 148, 136, 0.14);
-
-  /* Glassmorphism Surfaces */
   --glass-bg: rgba(255, 255, 255, 0.55);
   --glass-bg-strong: rgba(255, 255, 255, 0.72);
   --glass-border: rgba(255, 255, 255, 0.82);
@@ -33,7 +39,6 @@ body {
   display: flex;
   flex-direction: column;
   overflow-x: hidden;
-  /* Soft Pastel / Cool Sky-Mint-Lavender Mesh Background */
   background:
     radial-gradient(at 15% 15%, #c7d2fe 0px, transparent 50%),
     radial-gradient(at 85% 20%, #99f6e4 0px, transparent 50%),
@@ -51,7 +56,6 @@ body {
   min-width: 0;
 }
 
-/* Glass Navbar */
 .navbar {
   position: sticky;
   top: 0;
@@ -115,7 +119,6 @@ body {
   cursor: pointer;
 }
 
-/* Main Content */
 main {
   flex: 1;
   width: 100%;
@@ -151,7 +154,6 @@ main {
   padding: 32px 0 68px;
 }
 
-/* Hero Layout with Image on Top */
 .hero {
   padding: 60px 0 60px;
   text-align: center;
@@ -227,7 +229,6 @@ main {
   flex-wrap: wrap;
 }
 
-/* Buttons */
 .btn {
   padding: 11px 22px;
   border-radius: 10px;
@@ -269,7 +270,6 @@ main {
   transform: translateY(-2px);
 }
 
-/* Glass Cards & Grids */
 .card {
   background: var(--glass-bg);
   backdrop-filter: blur(16px);
@@ -329,7 +329,6 @@ main {
   overflow-wrap: anywhere;
 }
 
-/* Easy Project & Skill Upload Form */
 .form-section {
   margin-bottom: 24px;
 }
@@ -474,7 +473,6 @@ main {
   margin-top: 6px;
 }
 
-/* Dynamic Project Cards */
 .project-card {
   display: flex;
   flex-direction: column;
@@ -563,7 +561,6 @@ main {
   color: #ffffff;
 }
 
-/* Dynamic Skill Cards & Quick Tag Input */
 .skill-card {
   display: flex;
   flex-direction: column;
@@ -644,7 +641,6 @@ main {
   color: #ffffff;
 }
 
-/* Contact Card */
 .contact-card {
   max-width: 680px;
   margin: 0 auto;
@@ -655,7 +651,6 @@ main {
   margin-bottom: 24px;
 }
 
-/* Glass Footer */
 footer {
   background: rgba(255, 255, 255, 0.5);
   backdrop-filter: blur(12px);
@@ -667,7 +662,6 @@ footer {
   font-size: 0.88rem;
 }
 
-/* Tablet & Mobile Responsive */
 @media (max-width: 768px) {
   body {
     background-attachment: scroll;
@@ -754,7 +748,6 @@ footer {
   }
 }
 
-/* Extra Small Phones (<= 380px) */
 @media (max-width: 380px) {
   .container {
     padding: 0 14px;
